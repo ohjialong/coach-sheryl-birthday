@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Terminal — Coach Sheryl</title>
+  <style>
+    /* Page & mobile viewport setup */
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      background-color: #0b0d11;
+      color: #E5E7EB;
+      font-family: "Menlo", "Monaco", "Courier New", monospace;
+    }
+
+    .app-shell {
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    /* macOS-style terminal window */
+    .window {
+      width: 100%;
+      max-width: 900px;
+      height: 100%;
+      max-height: 620px;
+      background-color: #111318;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      border: 1px solid #25262B;
+    }
+
+    /* Title bar & traffic light dots */
+    .titlebar {
+      height: 40px;
+      background-color: #25262B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 0 12px;
+      flex-shrink: 0;
+    }
+
+    .dots {
+      position: absolute;
+      left: 14px;
+      display: flex;
+      gap: 9px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .red-dot { background-color: #FF5F57; }
+    .yellow-dot { background-color: #FEBC2E; }
+    .green-dot { background-color: #28C840; }
+
+    .title {
+      color: #D1D5DB;
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 60%;
+    }
+
+    /* Terminal output area */
+    .terminal {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    /* Terminal colour tags */
+    .green { color: #4ADE80; }
+    .white { color: #E5E7EB; }
+    .yellow { color: #FACC15; }
+    .grey { color: #9CA3AF; }
+    .red { color: #F87171; }
+
+    /* Command input row (16px prevents iOS Safari auto-zoom) */
+    .input-row {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px 16px;
+      background-color: #111318;
+      border-top: 1px solid #1C1F26;
+      flex-shrink: 0;
+    }
+
+    .prompt {
+      color: #4ADE80;
+      font-size: 13px;
+      margin-right: 6px;
+      white-space: nowrap;
+    }
+
+    #cmdInput {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #FFFFFF;
+      caret-color: #FFFFFF;
+      font-family: "Menlo", "Monaco", "Courier New", monospace;
+      font-size: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .app-shell {
+        padding: 0;
+      }
+
+      .window {
+        max-height: none;
+        border-radius: 0;
+        border: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="window">
+      <div class="titlebar">
+        <div class="dots" aria-hidden="true">
+          <span class="dot red-dot"></span>
+          <span class="dot yellow-dot"></span>
+          <span class="dot green-dot"></span>
+        </div>
+        <div class="title">birthday-terminal — zsh</div>
+      </div>
+
+      <div id="terminal" class="terminal" aria-live="polite"></div>
+
+      <div class="input-row">
+        <span class="prompt">JL@MacBook-Pro ~ %</span>
+        <input
+          id="cmdInput"
+          type="text"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          aria-label="Terminal command input"
+        />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const terminalEl = document.getElementById("terminal");
+    const cmdInput = document.getElementById("cmdInput");
+
+// Coach Sheryl's birthday sequence (17 April 2027)
+    const messages = [
+      ["Initialising birthday program...\n", "yellow"],
+      ["Loading personal message...\n", "yellow"],
+      ["[OK] Birthday message loaded.\n\n", "green"],
+
+      ["Dear Coach Sheryl,\n\n", "white"],
+
+      ["I still remember the very first day\n", "white"],
+      ["you came to coach us.\n", "white"],
+      ["You asked for my name, added me on WhatsApp,\n", "white"],
+      ["and told me I could text you about anything.\n\n", "white"],
+
+      ["When everyone else had left and I was\n", "white"],
+      ["the only one still stretching on the field,\n", "white"],
+      ["you stayed and asked if I was okay.\n", "white"],
+      ["I really appreciated your kindness.\n\n", "white"],
+
+      ["I also remember that training when you\n", "white"],
+      ["assigned us 5 sets of skips.\n", "white"],
+      ["Some students said they had done 5,\n", "white"],
+      ["even though they only did 4.\n", "white"],
+      ["I looked confused because I knew I'd only done 4.\n\n", "white"],
+
+      ["Before I went home, you told me that\n", "white"],
+      ["next time I should just keep doing\n", "white"],
+      ["what I was supposed to do until I finish\n", "white"],
+      ["all the sets required of me.\n", "white"],
+      ["I thanked you on the spot, and you just\n", "white"],
+      ["walked away — but I've kept that with me.\n\n", "white"],
+
+      ["And one day I was almost an hour late\n", "white"],
+      ["because my class ended late and I rushed\n", "white"],
+      ["straight to the stadium — you simply asked\n", "white"],
+      ["what happened, and when I apologised,\n", "white"],
+      ["you told me it was okay.\n\n", "white"],
+
+      ["Thank you for your kindness, patience,\n", "white"],
+      ["and quiet encouragement.\n\n", "white"],
+
+      ["HAPPY BIRTHDAY, COACH SHERYL!\n\n", "green"],
+      ["Wishing you an amazing year ahead.\n", "yellow"],
+      ["\nProcess completed successfully.\n\n", "green"]
+    ];
+
+    function appendText(text, colour = "white") {
+      const span = document.createElement("span");
+      span.className = colour;
+      span.textContent = text;
+      terminalEl.appendChild(span);
+      terminalEl.scrollTop = terminalEl.scrollHeight;
+    }
+
+    function typeText(text, colour = "white", index = 0, onDone = null) {
+      if (index < text.length) {
+        appendText(text[index], colour);
+        setTimeout(() => {
+          typeText(text, colour, index + 1, onDone);
+        }, 35);
+      } else if (onDone) {
+        onDone();
+      }
+    }
+
+    function runBirthday() {
+      cmdInput.disabled = true;
+
+      function displayNext(index = 0) {
+        if (index < messages.length) {
+          const [message, colour] = messages[index];
+          typeText(message, colour, 0, () => {
+            setTimeout(() => {
+              displayNext(index + 1);
+            }, 250);
+          });
+        } else {
+          cmdInput.disabled = false;
+          cmdInput.focus();
+        }
+      }
+
+      displayNext(0);
+    }
+
+    function executeCommand() {
+      const command = cmdInput.value.trim().toLowerCase();
+      cmdInput.value = "";
+      if (command === "") return;
+
+      appendText("JL@MacBook-Pro ~ % " + command + "\n", "green");
+
+      if (command === "open" || command === "python3 birthday.py") {
+        runBirthday();
+      } else if (command === "help") {
+        appendText(
+          "\nAvailable commands:\n\n" +
+            "  • help   Show commands\n" +
+            "  • open   Open birthday message\n" +
+            "  • clear  Clear terminal\n\n",
+          "white"
+        );
+      } else if (command === "clear") {
+        terminalEl.innerHTML = "";
+        appendText("Birthday Terminal v1.0\n\n", "grey");
+      } else {
+        typeText(
+          "zsh: command not found: " + command + "\n\n",
+          "red",
+          0,
+          () => cmdInput.focus()
+        );
+      }
+    }
+
+    cmdInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        executeCommand();
+      }
+    });
+
+    // Initial terminal prompt message
+    appendText("Birthday Terminal v1.0\n", "grey");
+    appendText("Type 'help' to see available commands.\n\n", "grey");
+    cmdInput.focus();
+  </script>
+</body>
+</html>
